@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="section-title" style="text-align: left; margin-bottom: 2rem;">Admin Dashboard</h2>
+
+<div class="dashboard-grid fade-in">
+    <div class="dashboard-card glass">
+        <h3 style="margin-bottom: 1.5rem; color: var(--primary);">Top Searched Items</h3>
+        <canvas id="topSearchChart"></canvas>
+    </div>
+
+    <div class="dashboard-card glass">
+        <h3 style="margin-bottom: 1.5rem; color: var(--primary);">System Stats</h3>
+        <div style="text-align: center; margin: 2rem 0;">
+            <h1 style="font-size: 4rem; color: var(--dark);">{{ total_products }}</h1>
+            <p style="color: #636e72;">Total Products Tracked</p>
+        </div>
+        <canvas id="platformChart"></canvas>
+    </div>
+</div>
+
+<h3 style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--dark);">Recent Activity</h3>
+<div class="glass" style="padding: 0; overflow: hidden; border-radius: var(--radius);">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead style="background: rgba(108, 92, 231, 0.1);">
+            <tr>
+                <th style="padding: 1rem; text-align: left; color: var(--primary);">Query</th>
+                <th style="padding: 1rem; text-align: left; color: var(--primary);">Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in recent_searches %}
+            <tr style="border-bottom: 1px solid rgba(0,0,0,0.05);">
+                <td style="padding: 1rem; color: var(--dark);">{{ log.query }}</td>
+                <td style="padding: 1rem; color: #636e72;">{{ log.timestamp }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{{ chart_data_json|json_script:"chart-data" }}
+
+<script>
+    const data = JSON.parse(document.getElementById("chart-data").textContent);
+
+    const topSearchesLabels = data.labels;
+    const topSearchesData = data.counts;
+
+    const ctx = document.getElementById('topSearchChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: topSearchesLabels,
+            datasets: [{
+                label: '# of Searches',
+                data: topSearchesData,
+                backgroundColor: 'rgba(108, 92, 231, 0.6)',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    const ctx2 = document.getElementById('platformChart').getContext('2d');
+
+    new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: ['BigBasket', 'Blinkit', 'Amazon'],
+            datasets: [{
+                data: [30, 40, 30],
+                backgroundColor: ['#ff7675', '#ffeaa7', '#00b894']
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '70%',
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+</script>
+
+{% endblock %}

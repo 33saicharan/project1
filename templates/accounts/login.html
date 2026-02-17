@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="glass-card p-5">
+            <h2 class="fw-bold mb-4 text-center">Welcome Back</h2>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control rounded-4 p-3" placeholder="Username"
+                        required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control rounded-4 p-3" placeholder="Password"
+                        required>
+                </div>
+                <div class="d-grid mb-4">
+                    <button type="submit" class="btn btn-primary btn-lg shadow">Login</button>
+                </div>
+                <p class="text-center text-muted">Don't have an account? <a href="{% url 'register' %}"
+                        class="text-primary text-decoration-none fw-bold">Sign Up</a></p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

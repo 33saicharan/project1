@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-5 gap-3">
+        <div class="d-flex align-items-center">
+            <div class="rounded-circle bg-primary-subtle p-3 me-3 shadow-sm">
+                <i class="fas {{ category.icon }} fa-2x text-primary"></i>
+            </div>
+            <div>
+                <h1 class="fw-bold mb-0 h2">{{ category.name }}</h1>
+                <p class="text-muted small mb-0">{{ total_count }} products available</p>
+            </div>
+        </div>
+
+        <div class="search-box position-relative" style="min-width: 300px;">
+            <input type="text" id="category-search" class="form-control rounded-pill border-0 shadow-sm ps-4"
+                placeholder="Search in {{ category.name }}..." value="{{ query }}">
+            <i class="fas fa-search position-absolute top-50 end-0 translate-middle-y me-3 text-muted"></i>
+        </div>
+    </div>
+
+    <!-- Brand Filter Chips -->
+    {% if brands %}
+    <div class="brand-filters mb-4 d-flex flex-wrap gap-2">
+        <a href="?{% if query %}q={{ query }}{% endif %}"
+            class="btn btn-sm rounded-pill {% if not current_brand %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            All Brands
+        </a>
+        {% for brand in brands %}
+        <a href="?brand={{ brand }}{% if query %}&q={{ query }}{% endif %}"
+            class="btn btn-sm rounded-pill {% if current_brand == brand %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            {{ brand }}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-4" id="product-grid">
+        {% include 'category/product_list_partial.html' with products=products %}
+    </div>
+
+    <div class="text-center mt-5 {% if not has_more %}d-none{% endif %}" id="pagination-container">
+        <button id="show-more-btn" data-next-page="{{ next_page }}"
+            class="btn btn-outline-primary btn-lg px-5 rounded-pill shadow-sm">
+            <i class="fas fa-plus me-2"></i> <span id="btn-text">Show More</span>
+            <span id="btn-loader" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
+        </button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('category-search');
+        const showMoreBtn = document.getElementById('show-more-btn');
+        const productGrid = document.getElementById('product-grid');
+        const paginationContainer = document.getElementById('pagination-container');
+        let currentQuery = '{{ query }}';
+        let currentBrand = '{{ current_brand }}';
+
+        // 1. Instant Search
+        let searchTimeout;
+        searchInput.addEventListener('input', function () {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentQuery = this.value;
+                updateListing(1, true);
+            }, 300);
+        });
+
+        // 2. Show More
+        if (showMoreBtn) {
+            showMoreBtn.addEventListener('click', function () {
+                const nextPage = this.getAttribute('data-next-page');
+                updateListing(nextPage, false);
+            });
+        }
+
+        function updateListing(page, clear) {
+            const btnText = document.getElementById('btn-text');
+            const btnLoader = document.getElementById('btn-loader');
+
+            if (showMoreBtn) {
+                btnText.textContent = 'Loading...';
+                btnLoader.classList.remove('d-none');
+                showMoreBtn.disabled = true;
+            }
+
+            let url = `?page=${page}&q=${currentQuery}&brand=${currentBrand}`;
+
+            fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(response => response.text())
+                .then(html => {
+                    if (clear) productGrid.innerHTML = '';
+
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const newItems = doc.querySelectorAll('.fading-grid-item');
+
+                    // Client-side duplicate prevention
+                    const existingNames = new Set(
+                        Array.from(productGrid.querySelectorAll('h6.fw-bold'))
+                            .map(h => h.textContent.trim())
+                    );
+
+                    newItems.forEach(item => {
+                        const name = item.querySelector('h6.fw-bold').textContent.trim();
+                        if (!existingNames.has(name)) {
+                            productGrid.appendChild(item);
+                            existingNames.add(name);
+                        }
+                    });
+
+                    const nextTrigger = doc.getElementById('new-pagination-trigger');
+                    if (nextTrigger) {
+                        paginationContainer.classList.remove('d-none');
+                        const nextPageNumber = nextTrigger.getAttribute('data-next-page');
+                        if (showMoreBtn) {
+                            showMoreBtn.setAttribute('data-next-page', nextPageNumber);
+                            btnText.textContent = 'Show More';
+                            btnLoader.classList.add('d-none');
+                            showMoreBtn.disabled = false;
+                        }
+                    } else {
+                        paginationContainer.classList.add('d-none');
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+    });
+</script>
+
+<style>
+    .search-box input:focus {
+        box-shadow: 0 4px 15px rgba(108, 92, 231, 0.15) !important;
+        outline: none;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .fading-grid-item {
+        animation: fadeInUp 0.4s ease forwards;
+    }
+
+    .brand-filters .btn {
+        transition: all 0.2s ease;
+        border: 1px solid #eee;
+    }
+</style>
+{% endblock %}

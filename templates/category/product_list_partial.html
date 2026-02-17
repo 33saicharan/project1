@@ -1,0 +1,72 @@
+{% for product in products %}
+<div class="col-md-3 fading-grid-item">
+    <div class="glass-card product-card h-100 p-3 position-relative overflow-hidden">
+        <div class="product-badge position-absolute top-0 start-0 bg-primary text-white p-2 small fw-bold"
+            style="border-radius: 0 0 15px 0; font-size: 0.7rem; z-index: 2;">
+            {{ product.brand }}
+        </div>
+
+        <div class="product-image-wrapper mb-3 text-center p-2 position-relative" style="height: 160px;">
+            <div class="wishlist-btn-wrapper position-absolute top-0 end-0 p-1" style="z-index: 5;">
+                <button class="btn btn-light btn-sm rounded-circle shadow-sm toggle-wishlist-btn"
+                    data-product-name="{{ product.name }}" style="width: 30px; height: 30px; padding: 0;">
+                    <i
+                        class="fa{% if product.name in wishlisted_products %}s text-danger{% else %}r{% endif %} fa-heart"></i>
+                </button>
+            </div>
+            <img src="{{ product.image_url }}" class="img-fluid h-100 object-fit-contain transition-all"
+                alt="{{ product.name }}" loading="lazy">
+        </div>
+
+        <div class="product-info mt-2">
+            <h6 class="fw-bold mb-1 text-truncate" title="{{ product.name }}">{{ product.name }}</h6>
+            <p class="text-muted small mb-2">{{ product.unit }}</p>
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-dark h5 mb-0">₹{{ product.base_price }}</span>
+                <span class="text-success small fw-bold"><i class="fas fa-bolt me-1"></i>Cheapest Platform</span>
+            </div>
+
+            <div class="d-grid gap-2">
+                <a href="{% url 'compare_product' %}?product={{ product.name }}"
+                    class="btn btn-primary rounded-pill btn-sm py-2 shadow-sm">
+                    <i class="fas fa-layer-group me-1"></i> Compare Price
+                </a>
+                <a href="{% url 'add_to_cart_by_name' %}?name={{ product.name }}"
+                    class="btn btn-outline-secondary btn-sm rounded-pill py-2">
+                    <i class="fas fa-plus me-1"></i> Quick Add
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% if has_more %}
+<div id="new-pagination-trigger" data-next-page="{{ next_page }}" style="display:none;">
+</div>
+{% endif %}
+
+<style>
+    .product-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    .product-card:hover .transition-all {
+        transform: scale(1.05);
+    }
+
+    .object-fit-contain {
+        object-fit: contain;
+    }
+
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+</style>

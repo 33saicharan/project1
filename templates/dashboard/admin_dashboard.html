@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="glass-card p-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0">Admin Analytics</h2>
+                <span class="badge bg-success-subtle text-success p-2 px-3 rounded-pill">Live Mode</span>
+            </div>
+
+            <div class="row g-3 mb-5">
+                <div class="col-md-4">
+                    <div class="p-4 rounded-4 bg-primary text-white shadow-sm">
+                        <small class="opacity-75">Today's Orders</small>
+                        <h3 class="fw-bold mb-0">{{ order_counts.0.count|default:0 }}</h3>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-4 rounded-4 bg-white border shadow-sm">
+                        <small class="text-muted">Avg. Savings</small>
+                        <h3 class="fw-bold mb-0 text-success">15%</h3>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-4 rounded-4 bg-white border shadow-sm">
+                        <small class="text-muted">Total Platforms</small>
+                        <h3 class="fw-bold mb-0">{{ platforms.count }}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="fw-bold mb-4">Most Searched Groceries</h5>
+            <canvas id="searchChart" width="400" height="200"></canvas>
+
+            <div class="mt-5">
+                <h5 class="fw-bold mb-4">Platform Status</h5>
+                <div class="list-group list-group-flush">
+
+                    {% for p in platforms %}
+
+                    <div
+                        class="list-group-item d-flex justify-content-between align-items-center bg-transparent border-0 px-0">
+
+                        <div class="d-flex align-items-center">
+
+                            {% if p.is_active %}
+                            <div class="rounded-circle me-3" style="width:12px;height:12px;background-color:#2ecc71;">
+                            </div>
+                            {% else %}
+                            <div class="rounded-circle me-3" style="width:12px;height:12px;background-color:#e74c3c;">
+                            </div>
+                            {% endif %}
+
+                            <span>{{ p.name }}</span>
+
+                        </div>
+
+                        <span
+                            class="badge {% if p.is_active %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %} rounded-pill">
+                            {% if p.is_active %}Online{% else %}Offline{% endif %}
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{{ chart_data_json|json_script:"chart-data" }}
+
+<script>
+    const data = JSON.parse(document.getElementById("chart-data").textContent);
+
+    const ctx = document.getElementById('searchChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Search Frequency',
+                data: data.counts,
+                backgroundColor: '#6c5ce7',
+                borderRadius: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { display: false } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

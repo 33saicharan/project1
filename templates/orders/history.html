@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="glass-card p-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0">Order History & Tracking</h2>
+                <a href="{% url 'home' %}" class="btn btn-outline-primary rounded-pill">
+                    <i class="fas fa-shopping-basket me-2"></i>Continue Shopping
+                </a>
+            </div>
+
+            {% if orders %}
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Platform</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td class="fw-bold text-primary">#{{ order.order_id|truncatechars:12 }}</td>
+                            <td>{{ order.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="badge bg-light text-dark">
+                                    <i class="fas fa-truck me-1 text-primary"></i> {{ order.platform_assigned.name }}
+                                </span>
+                            </td>
+                            <td>&#8377;{{ order.total_amount }}</td>
+                            <td>
+                                <span
+                                    class="badge {% if order.status == 'Delivered' %}bg-success{% else %}bg-primary{% endif %} shadow-sm">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-premium"
+                                    onclick="openTrackingDashboard('{{ order.order_id }}', '{{ order.status }}', '{{ order.platform_assigned.name }}', '{{ order.created_at|date:'M d, Y' }}')">
+                                    Track Live
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No orders found yet</h4>
+                <p>Start shopping to see your unified order tracking here!</p>
+                <a href="{% url 'product_list' %}" class="btn btn-primary mt-3 px-4">Browse Marketplace</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Advanced Tracking Modal -->
+<div class="modal fade" id="trackingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-5 shadow-premium overflow-hidden">
+            <div class="modal-header border-0 bg-primary text-white p-4">
+                <h5 class="modal-title fw-bold" id="modalOrderId">Order Tracking</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 p-md-5">
+                <div class="text-center mb-5">
+                    <div class="platform-icon-circle mb-3 mx-auto">
+                        <i class="fas fa-shipping-fast fa-2x text-primary" id="trackIcon"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1" id="trackPlatform">Platform Name</h4>
+                    <p class="text-muted small">Tracking your unified grocery order</p>
+                </div>
+
+                <!-- Vertical Timeline -->
+                <div class="tracking-timeline">
+                    <div class="step active" id="step-placed">
+                        <div class="dot shadow-sm"></div>
+                        <div class="label">
+                            <h6 class="fw-bold mb-0">Order Placed</h6>
+                            <p class="small text-muted" id="date-placed"></p>
+                        </div>
+                    </div>
+                    <div class="step" id="step-dispatch">
+                        <div class="dot shadow-sm"></div>
+                        <div class="label">
+                            <h6 class="fw-bold mb-0">Platform Dispatched</h6>
+                            <p class="small text-muted">Ready for pickup</p>
+                        </div>
+                    </div>
+                    <div class="step" id="step-transit">
+                        <div class="dot shadow-sm"></div>
+                        <div class="label">
+                            <h6 class="fw-bold mb-0">In Transit</h6>
+                            <p class="small text-muted">Delivery partner is on the way</p>
+                        </div>
+                    </div>
+                    <div class="step" id="step-delivered">
+                        <div class="dot shadow-sm"></div>
+                        <div class="label">
+                            <h6 class="fw-bold mb-0">Delivered</h6>
+                            <p class="small text-muted">Enjoy your groceries!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info border-0 rounded-4 mt-4 p-3 small mb-0">
+                    <i class="fas fa-shield-alt me-2"></i> Your payment for this multi-platform order is secured by
+                    Smart Grocery.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .platform-icon-circle {
+        width: 80px;
+        height: 80px;
+        background: rgba(108, 92, 231, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tracking-timeline {
+        position: relative;
+        padding-left: 45px;
+    }
+
+    .tracking-timeline::before {
+        content: '';
+        position: absolute;
+        left: 17px;
+        top: 10px;
+        bottom: 10px;
+        width: 4px;
+        background: #f1f3f5;
+        border-radius: 2px;
+    }
+
+    .tracking-timeline .btn-close {
+        box-shadow: none;
+    }
+
+    .step {
+        position: relative;
+        margin-bottom: 35px;
+    }
+
+    .step:last-child {
+        margin-bottom: 0;
+    }
+
+    .step .dot {
+        position: absolute;
+        left: -32px;
+        top: 0;
+        width: 14px;
+        height: 14px;
+        background: #dee2e6;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        z-index: 1;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .step.active .dot {
+        background: #2ed573;
+        transform: scale(1.4);
+        box-shadow: 0 0 0 5px rgba(46, 213, 115, 0.2);
+    }
+
+    .step.completed .dot {
+        background: #2ed573;
+    }
+
+    .step .label h6 {
+        transition: color 0.3s;
+    }
+
+    .step.active .label h6 {
+        color: #2ed573;
+    }
+
+    .shadow-premium {
+        box-shadow: 0 15px 50px -12px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
+
+<script>
+    function openTrackingDashboard(orderId, status, platform, date) {
+        const modal = new bootstrap.Modal(document.getElementById('trackingModal'));
+        document.getElementById('modalOrderId').innerText = 'Order #' + orderId.substring(0, 10);
+        document.getElementById('trackPlatform').innerText = platform;
+        document.getElementById('date-placed').innerText = date;
+
+        // Reset all steps
+        const steps = ['placed', 'dispatch', 'transit', 'delivered'];
+        steps.forEach(s => {
+            const el = document.getElementById('step-' + s);
+            el.classList.remove('active', 'completed');
+        });
+
+        const statusMap = {
+            'Pending': 0,
+            'Processing': 1,
+            'Shipped': 2,
+            'Delivered': 3
+        };
+
+        const activeIndex = statusMap[status] || 0;
+
+        for (let i = 0; i <= activeIndex; i++) {
+            const el = document.getElementById('step-' + steps[i]);
+            if (i === activeIndex) {
+                el.classList.add('active');
+            } else {
+                el.classList.add('completed');
+            }
+        }
+
+        modal.show();
+    }
+</script>
+{% endblock %}

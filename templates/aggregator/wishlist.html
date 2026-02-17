@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">My Wishlist</h2>
+            <p class="text-muted">{{ products|length }} items saved</p>
+        </div>
+        <a href="{% url 'home' %}" class="btn btn-outline-primary rounded-pill">
+            <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+        </a>
+    </div>
+
+    {% if products %}
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-md-3">
+            <div class="glass-card product-card h-100 p-3 position-relative overflow-hidden">
+                <button
+                    class="btn btn-light btn-sm rounded-circle shadow-sm position-absolute top-0 end-0 m-2 toggle-wishlist-btn text-danger"
+                    data-product-name="{{ product.name }}" title="Remove from Wishlist">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <div class="text-center p-3" style="height: 180px;">
+                    <img src="{{ product.image_url }}" class="img-fluid h-100 object-fit-contain"
+                        alt="{{ product.name }}">
+                </div>
+
+                <div class="product-info mt-3">
+                    <span class="badge bg-light text-dark mb-2">{{ product.brand }}</span>
+                    <h6 class="fw-bold mb-1 text-truncate">{{ product.name }}</h6>
+                    <p class="text-muted small mb-2">{{ product.unit }}</p>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="fw-bold h5 mb-0">₹{{ product.base_price }}</span>
+
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'compare_product' %}?product={{ product.name }}"
+                                class="btn btn-outline-primary btn-sm rounded-circle" title="Compare">
+                                <i class="fas fa-layer-group"></i>
+                            </a>
+                            <a href="{% url 'add_to_cart_by_name' %}?name={{ product.name }}"
+                                class="btn btn-primary btn-sm rounded-circle" title="Add to Cart">
+                                <i class="fas fa-plus"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 glass-card">
+        <div class="mb-4">
+            <img src="https://cdn-icons-png.flaticon.com/512/4076/4076549.png" width="120" alt="Empty Wishlist"
+                class="opacity-50">
+        </div>
+        <h3 class="fw-bold text-muted">Your wishlist is empty</h3>
+        <p class="text-muted mb-4">Save items you love to track their prices.</p>
+        <a href="{% url 'home' %}" class="btn btn-primary rounded-pill px-4">Start Exploring</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Simple reload on remove to refresh list
+    document.querySelectorAll('.toggle-wishlist-btn').forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            // Allow the main.js toggle logic to run first, then reload
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-wrapper glass fade-in">
+    <h2 style="color: var(--primary);">Join SmartGrocer</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div
+            style="background: rgba(255, 118, 117, 0.2); color: #d63031; padding: 10px; border-radius: 8px; margin-bottom: 15px;">
+            {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% for field in form %}
+        <div style="text-align: left; margin-bottom: 1rem;">
+            <label style="font-weight: 600; margin-bottom: 5px; display: block;">{{ field.label }}</label>
+            {{ field }}
+            <!-- Add form-control class to input via JS or ensure CSS targets it -->
+            <style>
+                input {
+                    width: 100%;
+                    padding: 12px;
+                    border: 1px solid #dfe6e9;
+                    border-radius: 12px;
+                }
+            </style>
+
+            {% if field.errors %}
+            <div style="color: var(--danger); font-size: 0.85rem; margin-top: 5px;">
+                {% for error in field.errors %}
+                <p><i class="fas fa-exclamation-circle"></i> {{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if field.help_text %}
+            <small style="color: #636e72;">{{ field.help_text }}</small>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="search-btn" style="width: 100%; margin-top: 1rem;">Create Account</button>
+    </form>
+
+    <p style="margin-top: 20px;">Already have an account? <a href="{% url 'login' %}"
+            style="color: var(--primary); font-weight: 700;">Login here</a>.</p>
+</div>
+{% endblock %}

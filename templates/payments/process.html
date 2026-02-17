@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="glass-card p-5 text-center">
+            <h2 class="fw-bold mb-4">Complete Your Payment</h2>
+            <div class="alert alert-warning border-0 rounded-4 mb-4">
+                <i class="fas fa-info-circle me-2"></i> Your order <strong>{{ order.order_id }}</strong> is pending
+                payment.
+            </div>
+
+            <div class="payment-details mb-4">
+                <p class="text-muted mb-1">Amount to Pay</p>
+                <h1 class="fw-bold text-primary">₹{{ payment.amount }}</h1>
+            </div>
+
+            <div class="qr-code-section mb-4 p-4 bg-white rounded-4 shadow-sm d-inline-block">
+                {% if payment.method == 'Google Pay' %}
+                <img src="{% static 'images/upi_qr_code_placeholder.png' %}" alt="UPI QR Code" class="img-fluid"
+                    style="max-width: 250px;">
+                <p class="mt-3 mb-0 fw-bold"><i class="fab fa-google-pay me-2"></i> Scan with GPay or any UPI App</p>
+                {% elif payment.method == 'Credit/Debit Card' %}
+                <div class="py-5">
+                    <i class="fas fa-credit-card fa-5x text-muted mb-3"></i>
+                    <p class="fw-bold">Card Payment Simulation</p>
+                    <p class="small text-muted">In this prototype, card processing is simulated.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="actions">
+                <form action="{% url 'confirm_payment' order.order_id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-lg px-5 shadow rounded-pill">
+                        <i class="fas fa-check-circle me-2"></i> I Have Paid
+                    </button>
+                </form>
+                <a href="{% url 'order_history' %}" class="btn btn-link mt-3 text-muted">Pay Later</a>
+            </div>
+
+            <hr class="my-4">
+            <p class="small text-muted"><i class="fas fa-shield-alt me-1"></i> Secured by Smart Grocery Aggregator
+                Payment Gateway</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

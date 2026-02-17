@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Grocery Price Aggregator</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --accent-color: #fdcb6e;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #2d3436;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.8) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+        }
+
+        /* 3D Card Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.12);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 12px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #5849c4;
+            transform: scale(1.05);
+        }
+
+        .footer {
+            padding: 40px 0;
+            background: #fff;
+            margin-top: 50px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <div class="brand-icon bg-primary text-white rounded-3 p-1 me-2 shadow-sm">
+                    <i class="fas fa-shopping-basket"></i>
+                </div>
+                <span>Smart Grocery</span>
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Shop Brands</a>
+                        <ul class="dropdown-menu border-0 shadow-sm rounded-4">
+                            <li><a class="dropdown-item"
+                                    href="{% url 'category_detail' 'staples' %}?brand=India Gate">India Gate</a></li>
+                            <li><a class="dropdown-item" href="{% url 'category_detail' 'dairy' %}?brand=Amul">Amul</a>
+                            </li>
+                            <li><a class="dropdown-item"
+                                    href="{% url 'category_detail' 'staples' %}?brand=Fortune">Fortune</a></li>
+                            <li><a class="dropdown-item"
+                                    href="{% url 'category_detail' 'staples' %}?brand=Tata Sampann">Tata Sampann</a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'product_list' %}">Explore All</a></li>
+                </ul>
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item me-3">
+                        <button class="btn btn-outline-primary rounded-pill d-flex align-items-center gap-2"
+                            id="location-btn" onclick="detectLocation()">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="location-text">Set Location</span>
+                        </button>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="userDropdown"
+                            role="button" data-bs-toggle="dropdown">
+                            <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=6c5ce7&color=fff"
+                                class="rounded-circle shadow-sm" width="32" height="32">
+                            <span>{{ user.username }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2 mt-2">
+                            <li><a class="dropdown-item rounded-3" href="{% url 'order_history' %}"><i
+                                        class="fas fa-box-open me-2 text-muted"></i>My Orders</a></li>
+                            <li><a class="dropdown-item rounded-3" href="{% url 'wishlist_view' %}"><i
+                                        class="fas fa-heart me-2 text-muted"></i>Wishlist</a></li>
+                            {% if user.is_staff %}
+                            <li><a class="dropdown-item rounded-3 text-primary" href="{% url 'admin_dashboard' %}"><i
+                                        class="fas fa-chart-line me-2"></i>Admin Dashboard</a></li>
+                            {% endif %}
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item rounded-3 text-danger" href="{% url 'logout' %}"><i
+                                        class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+                    <li class="nav-item"><a class="btn btn-primary ms-2 rounded-pill px-4"
+                            href="{% url 'register' %}">Sign Up</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Floating Cart -->
+    {% if user.is_authenticated %}
+    <div class="floating-cart-anchor position-fixed bottom-0 end-0 m-4" style="z-index: 1050;">
+        <a href="{% url 'cart_detail' %}"
+            class="btn btn-primary btn-lg rounded-pill shadow-lg d-flex align-items-center gap-2 px-4 py-3 border-0 transition-all hover-lift">
+            <div class="position-relative">
+                <i class="fas fa-shopping-cart fs-5"></i>
+                <span
+                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger shadow-sm border border-white border-2"
+                    id="floating-cart-count">
+                    {{ user.cart.total_items|default:0 }}
+                </span>
+            </div>
+            <div class="d-none d-md-block text-start">
+                <span class="d-block small fw-bold" style="font-size: 0.7rem; opacity: 0.8; margin-bottom: -2px;">MY
+                    CART</span>
+                <span class="fw-bold">Go to Checkout</span>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+
+    <main class="container my-5" style="min-height: 70vh;">
+        {% if messages %}
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1060;">
+            {% for message in messages %}
+            <div class="toast show align-items-center text-white bg-{{ message.tags }} border-0 rounded-4 shadow-lg"
+                role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas fa-info-circle me-2"></i> {{ message }}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                        data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer mt-auto py-5 bg-white border-top">
+        <div class="container">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <h5 class="fw-bold text-primary mb-1">Smart Grocery Aggregator</h5>
+                    <p class="text-muted small mb-0">Unified Checkout Marketplace &copy; 2026</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <div class="d-flex justify-content-center justify-content-md-end gap-3 mb-2">
+                        <img src="https://cdn-icons-png.flaticon.com/512/5968/5968514.png" width="30" height="30"
+                            alt="GPay" class="opacity-75">
+                        <img src="https://cdn-icons-png.flaticon.com/512/349/349221.png" width="30" height="30"
+                            alt="Visa" class="opacity-75">
+                        <img src="https://cdn-icons-png.flaticon.com/128/349/349228.png" width="30" height="30"
+                            alt="Mastercard" class="opacity-75">
+                    </div>
+                    <p class="small text-muted mb-0"><i class="fas fa-shield-alt me-1 text-success"></i> Secure
+                        comparison & unified checkout</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/search.js' %}"></script>
+    <style>
+        .hover-lift:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(108, 92, 231, 0.25) !important;
+        }
+
+        .transition-all {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: #555 !important;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color) !important;
+        }
+
+        /* Skeleton Loader */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes skeleton-loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .skeleton-text {
+            height: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .skeleton-image {
+            height: 160px;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+    </style>
+    <script>
+        function detectLocation() {
+            const btn = document.getElementById('location-btn');
+            const text = document.getElementById('location-text');
+
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser');
+                return;
+            }
+
+            text.textContent = 'Locating...';
+            btn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+
+                    // Reverse Geocoding using OpenStreetMap (Nominatim)
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            const city = data.address.city || data.address.town || data.address.village || 'Your Location';
+                            text.textContent = city;
+                            btn.innerHTML = `<i class="fas fa-map-marker-alt text-success"></i> ${city}`;
+                            btn.classList.remove('btn-outline-primary');
+                            btn.classList.add('btn-primary-subtle', 'text-primary');
+                        })
+                        .catch(err => {
+                            console.error(err);
+                            text.textContent = 'Set Location';
+                            alert('Could not detect city name.');
+                        })
+                        .finally(() => {
+                            btn.disabled = false;
+                        });
+                },
+                (error) => {
+                    text.textContent = 'Set Location';
+                    btn.disabled = false;
+                    alert('Unable to retrieve your location');
+                }
+            );
+        }
+    </script>
+</body>
+
+</html>
